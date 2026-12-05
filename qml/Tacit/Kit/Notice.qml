@@ -5,7 +5,8 @@ import QtQuick
 // way back (Undo): Files' status line and its Undo pill, as a part. The pill is Files' too: 32 high, round, the
 // accent filled, its words Medium in the on-accent ink. The line sits on the overlay colour with the menus' faint
 // edge, because over content it needs a ground of its own. Put it in the window's root item; it centres itself at the
-// foot, `space.l` up. `show(text, actionWords)` shows it (a second show replaces the line and starts the time again;
+// foot, `space.l` up, under `over` when that is set (the column an action was taken in: a list, a reader), else
+// under the whole window; it is never wider than what it stands under. `show(text, actionWords)` shows it (a second show replaces the line and starts the time again;
 // actionWords "" shows no pill); `hide()` closes it. It stays `motion.notice` (6 s). While the pointer is on it or the
 // keyboard is in it, it stays, and the full time starts again when both have left. The action says `activated()` and
 // closes it; Esc closes it from the pill; `closed()` always follows (time, action, Esc, hide()).
@@ -18,7 +19,8 @@ Item {
     property string text: ""
     property string actionWords: ""
     property string previewState: ""
-    readonly property real maxWidth: parent.width - 2 * Kit.tokens.space.l
+    property Item over: null
+    readonly property real maxWidth: (over ? over.width : parent.width) - 2 * Kit.tokens.space.l
     readonly property bool shown: notice.isShown
     readonly property bool held: bubbleHover.hovered || pill.activeFocus || previewState === "held"
     signal activated()
@@ -40,7 +42,10 @@ Item {
     onHeldChanged: if (notice.isShown && notice.previewState === "") { if (notice.held) stay.stop(); else stay.restart(); }
     Timer { id: stay; interval: Kit.tokens.motion.notice.ms; onTriggered: if (!notice.held) notice.hide() }
 
-    anchors.horizontalCenter: parent.horizontalCenter
+    // the middle of `over` in the window, kept `space.l` inside the window's edges
+    x: over ? Math.max(Kit.tokens.space.l, Math.min(parent.width - width - Kit.tokens.space.l,
+            over.mapToItem(parent, over.width / 2, 0).x - width / 2))
+        : (parent.width - width) / 2
     anchors.bottom: parent.bottom
     anchors.bottomMargin: Kit.tokens.space.l
     width: Math.min(bubble.implicitWidth, notice.maxWidth)
