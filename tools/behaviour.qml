@@ -1,4 +1,4 @@
-// Behaviour test for ListRow editing and the confirm of Slab and WordAction: real key and mouse events into an offscreen
+// Behaviour test for ListRow editing, the confirm of Slab and WordAction, and typing in DateField and TimeField: real key and mouse events into an offscreen
 // window, one line per check (PASS or FAIL) and the signals that came. Run: tools/behaviour.sh (TACIT_REDUCED_MOTION=1
 // for the reduced-motion pass).
 import QtQuick
@@ -50,6 +50,10 @@ ShellRoot {
         WordAction { id: word; x: 40; y: 340; width: 300; text: "Empty trash"; confirm: "Delete 12 files for good"
             onActivated: root.note("word activated"); onConfirmCancelled: root.note("word confirmCancelled") }
         Field { id: other; x: 400; y: 340; width: 200; label: "Other" }
+        property bool handOn: false
+        DateField { id: dateDe; x: 20; y: 410; width: 160; locale: Qt.locale("de_DE"); onFilled: if (win.handOn) time.focusIn() }
+        DateField { id: dateUs; x: 200; y: 410; width: 160; locale: Qt.locale("en_US") }
+        TimeField { id: time; x: 380; y: 410; width: 120 }
     }
 
     TestCase {
@@ -175,6 +179,61 @@ ShellRoot {
             keyClick(Qt.Key_Return); wait(100); root.take();
             wait(4400);
             root.check("WordAction: untouched 4 s says confirmCancelled", root.take() === "word confirmCancelled");
+            // ---- DateField and TimeField: the locale's order, typing moves on by itself
+            const keys = f => f.parts.map(part => part.key).join(" ");
+            const type = text => { for (const ch of text) keyClick(ch); wait(20); };
+            // empty and start again: the keyboard comes back, so the field starts at its first empty part
+            const fresh = f => { other.focusIn(); f.setDate(null); f.focusIn(); wait(30); };
+            root.check("de order '" + keys(dateDe) + "' with '" + dateDe.mark + "'", keys(dateDe) === "day month year" && dateDe.mark === ".");
+            root.check("us order '" + keys(dateUs) + "' with '" + dateUs.mark + "'", keys(dateUs) === "month day year" && dateUs.mark === "/");
+            root.check("order in words: '" + dateDe.order + "', '" + time.order + "'", dateDe.order === "Day, month and year" && time.order === "Hours and minutes");
+            dateDe.focusIn(); wait(30);
+            type("4");
+            root.check("a day of 4 moves on to the month (part " + dateDe.index + ")", dateDe.index === 1);
+            type("1226");
+            root.check("typed '" + dateDe.text + "' is 4 December 2026", dateDe.text === "04.12.26" && dateDe.date
+                && dateDe.date.getDate() === 4 && dateDe.date.getMonth() === 11 && dateDe.date.getFullYear() === 2026);
+            fresh(dateDe);
+            type("3.");
+            root.check("the mark finishes a part: '" + dateDe.values[0] + "', part " + dateDe.index, dateDe.values[0] === "03" && dateDe.index === 1);
+            type("15");
+            root.check("no month 15: the 5 is May: '" + dateDe.values[1] + "', part " + dateDe.index, dateDe.values[1] === "05" && dateDe.index === 2);
+            fresh(dateDe);
+            type("310427");
+            root.check("31.04.27 is no date ('" + dateDe.text + "')", dateDe.text === "31.04.27" && dateDe.date === null);
+            keyClick(Qt.Key_Return); wait(30);
+            root.check("Enter keeps the keyboard in the field", dateDe.activeFocus);
+
+            // the last digit hands on to the next field
+            time.setTime(null); win.handOn = true; fresh(dateDe);
+            type("311226");
+            root.check("the time takes the keys after the year", time.activeFocus);
+            type("9");
+            root.check("an hour of 9 moves on to the minutes (part " + time.index + ")", time.index === 1);
+            type("30");
+            root.check("typed time is 9:30", time.time && time.time.hours === 9 && time.time.minutes === 30);
+            win.handOn = false;
+
+            // Backspace, Up and Down
+            time.setTime(8, 0); time.focusIn(); time.index = 1; wait(30);
+            keyClick(Qt.Key_Backspace); keyClick(Qt.Key_Backspace); wait(20);
+            root.check("Backspace empties the minutes: " + JSON.stringify(time.values), time.values[0] === "08" && time.values[1] === "");
+            keyClick(Qt.Key_Backspace); wait(20);
+            root.check("Backspace in an empty part goes back: part " + time.index + ", " + JSON.stringify(time.values), time.index === 0 && time.values[0] === "0");
+            keyClick(Qt.Key_Up); wait(20);
+            root.check("Up counts: '" + time.values[0] + "'", time.values[0] === "01");
+            keyClick(Qt.Key_Down); keyClick(Qt.Key_Down); wait(20);
+            root.check("counting goes round: '" + time.values[0] + "'", time.values[0] === "23");
+            keyClick(Qt.Key_Right); keyClick(Qt.Key_Up); wait(20);
+            root.check("empty minutes start at 00: '" + time.values[1] + "'", time.values[1] === "00");
+
+            // a press puts the caret in the part
+            dateDe.setDate(new Date(2026, 11, 4)); wait(30);
+            mouseClick(t.find(dateDe, c => c.objectName === "part-year")); wait(30);
+            root.check("a press on the year puts the keys there (part " + dateDe.index + ")", dateDe.activeFocus && dateDe.index === 2);
+            type("7");
+            root.check("typing starts the year again: '" + dateDe.values[2] + "'", dateDe.values[2] === "7");
+
             root.say("reduced motion: " + Kit.reducedMotion);
             root.say(root.fails === 0 ? "ALL PASS" : root.fails + " FAILED");
         }
