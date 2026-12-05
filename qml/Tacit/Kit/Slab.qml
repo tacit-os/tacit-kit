@@ -6,9 +6,12 @@ import QtQuick
 // "risk": a quiet ring in the risk ink, the warning symbol before its word. "": the quiet ring, 1 px of the main ink at
 // 42 %, its word in the secondary ink. Hover lifts it with a faint fill; pressing shrinks it to 0.97; keyboard focus
 // is the kit's ring. Always the forward ring's height, so rings of both kinds centre on one line.
+// `filled` draws the way forward filled with the accent, its word Strong in the on-accent ink, and as high as the
+// quiet rings, so a row of Slabs of every tone is one height (the fill sets it apart; the ring needed the height).
+// Its width is the ring's.
 // `waiting` is a Slab that cannot be pressed now (a job running): the ring in the quiet ink, the word in the secondary
-// ink, presses ignored (it is disabled: no Tab stop, a screen reader hears it so). `maxWidth` (0 = none) caps the
-// width; the word elides in the middle of the room that is left.
+// ink (filled: the accent faint, the word in the faint ink), presses ignored (it is disabled: no Tab stop, a screen
+// reader hears it so). `maxWidth` (0 = none) caps the width; the word elides in the middle of the room that is left.
 // `confirm` is the question for what cannot be undone ("Delete 12 files for good"): the first press does not act, the
 // words become `confirm` in the risk tone (the warning symbol, the risk ink, whatever the tone was) and the Slab is as
 // wide as they need, where it is anchored; a second press says `activated()`. Esc, the keyboard leaving, the pointer
@@ -20,6 +23,7 @@ Item {
     property string text
     property string tone: ""
     property bool large: false
+    property bool filled: false
     property bool waiting: false
     property real maxWidth: 0
     property string confirm: ""
@@ -34,6 +38,7 @@ Item {
     property bool shownAsking: false
     readonly property string shownText: shownAsking ? confirm : text
     readonly property bool forward: tone === "default" && !shownAsking
+    readonly property bool solid: forward && filled
     readonly property bool risky: tone === "risk" || shownAsking
 
     function press(byPointer) {
@@ -70,7 +75,8 @@ Item {
     readonly property bool down: area.pressed || previewState === "pressed"
     readonly property int forwardHeight: large ? 50 : Kit.tokens.height.action
     readonly property int quietHeight: large ? 44 : Kit.tokens.height.field
-    readonly property string inkName: waiting ? "sec" : forward ? "main" : risky ? "risk" : hovered ? "main" : "sec"
+    readonly property string inkName: waiting ? (solid ? "faint" : "sec") : solid ? "onAccent" : forward ? "main"
+        : risky ? "risk" : hovered ? "main" : "sec"
 
     readonly property real padding: forward ? (large ? 72 : 52) : (large ? 52 : 36)
     readonly property real natural: forward ? Math.max(large ? 190 : 104, row.implicitWidth + padding) : row.implicitWidth + padding
@@ -87,12 +93,14 @@ Item {
     Rectangle {
         id: pill
         width: parent.width
-        height: slab.forward ? slab.forwardHeight : slab.quietHeight
+        height: slab.forward && !slab.solid ? slab.forwardHeight : slab.quietHeight
         anchors.verticalCenter: parent.verticalCenter
         radius: height / 2
         // asking: a faint fill of the risk ink, so the press that acts reads at a glance as armed
-        color: slab.shownAsking ? Qt.alpha(Kit.tokens.risk, 0.14) : Qt.alpha(Kit.tokens.inkMain, slab.hovered ? 0.05 : 0)
-        border.width: slab.forward ? 1.5 : 1
+        color: slab.shownAsking ? Qt.alpha(Kit.tokens.risk, 0.14)
+             : slab.solid ? Qt.alpha(Kit.tokens.accent, slab.waiting ? Kit.tokens.wash.currentHover : 1)
+             : Qt.alpha(Kit.tokens.inkMain, slab.hovered ? 0.05 : 0)
+        border.width: slab.solid ? 0 : slab.forward ? 1.5 : 1
         border.color: slab.shownAsking ? Qt.alpha(Kit.tokens.risk, 0.85)
                     : slab.waiting ? Kit.tokens.quiet
                     : slab.forward ? Qt.alpha(Kit.tokens.accent, 0.75)
@@ -119,7 +127,7 @@ Item {
             elide: Text.ElideMiddle
             width: slab.maxWidth > 0 ? Math.min(implicitWidth, Math.max(0, slab.maxWidth - slab.padding - (slab.risky ? row.spacing + warnSign.width : 0))) : implicitWidth
             size: slab.forward && slab.large ? "body" : "row"
-            weight: slab.forward ? "medium" : "regular"
+            weight: slab.solid ? "strong" : slab.forward ? "medium" : "regular"
             ink: slab.inkName
         }
     }
