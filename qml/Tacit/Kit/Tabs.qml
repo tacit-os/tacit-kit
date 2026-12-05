@@ -4,6 +4,7 @@ import QtQuick
 // A few views of one thing, as words (Praxis's panel tabs): the chosen word in the main ink and strong weight over a
 // 2 px accent line as wide as the word, the others in the secondary ink. One tab stop; ← → move between the words and
 // choose, Home and End go to the first and the last. Each word is 32 high and as wide as the word and 12 either side. For up to four; more is a menu.
+// The focus ring lies inside the tab, above the accent line, so under a row of tabs it never crosses the rule below.
 Row {
     id: tabs
     property var labels: []
@@ -41,7 +42,11 @@ Row {
             Accessible.selected: chosen
             Accessible.onPressAction: tabs.picked(index)
 
-            FocusRing { shown: tab.chosen && ((tabs.activeFocus && Kit.focusVisible) || tabs.previewState === "focus") }
+            FocusRing {
+                shown: tab.chosen && ((tabs.activeFocus && Kit.focusVisible) || tabs.previewState === "focus")
+                anchors.margins: 0
+                anchors.bottomMargin: 3 + Kit.tokens.state.focusGap
+            }
             TacitText {
                 id: word
                 anchors.centerIn: parent
