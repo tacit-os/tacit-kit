@@ -45,3 +45,6 @@ TextArea 0.1 TextArea.qml
 WindowGround 0.1 WindowGround.qml
 ScrollBar 0.1 ScrollBar.qml
 Notice 0.1 Notice.qml
+SegmentedField 0.1 SegmentedField.qml
+DateField 0.1 DateField.qml
+TimeField 0.1 TimeField.qml
