@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 import QtQuick
+import QtQuick.Effects
 
 // The menu as it looks: the overlay colour, a faint edge, the slab corner, lines of words 34 high (a check on the
 // choice in force, the warning symbol on a risk, a rule between groups). Menu shows it in a popup; the catalogue and
@@ -24,6 +25,15 @@ Rectangle {
     color: t.overlay
     border.width: 1
     border.color: Qt.alpha(t.inkMain, 0.10)
+    // a step above what it covers: a soft shadow under it, so its words never read as part of the page
+    layer.enabled: true
+    layer.effect: MultiEffect {
+        shadowEnabled: true
+        shadowColor: Qt.alpha(menu.t.ground, 0.9)
+        shadowBlur: 0.6
+        shadowVerticalOffset: 4
+        autoPaddingEnabled: true
+    }
 
     function pick(i) {
         if (i >= 0 && !menu.items[i].rule && !menu.items[i].heading) menu.picked(i);
