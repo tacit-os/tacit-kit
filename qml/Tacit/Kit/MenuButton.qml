@@ -6,11 +6,15 @@ import QtQuick
 // When the menu closes the button has the keyboard again (opened by pointer or by key), unless the click that closed it
 // landed on something else that took the keyboard.
 // With no items it is a button that shows more of the page (a ViewBar's Filter): `activated` instead of a menu.
+// `upward` opens the menu above it, with the chevron pointing up (an action at a window's foot). `menuWidth` is the
+// menu's width, so what takes the menu's place can match it.
 Item {
     id: button
     property string text
     property alias items: menu.items
     property string previewState: ""
+    property bool upward: false
+    readonly property real menuWidth: menu.implicitWidth
     signal picked(int index)
     signal activated()
 
@@ -25,7 +29,8 @@ Item {
 
     function show() {
         if (button.items.length === 0) { button.activated(); return; }
-        menu.openAt(button, button.width - menu.implicitWidth, button.height + 6);
+        menu.openAt(button, button.width - menu.implicitWidth,
+            button.upward ? -menu.implicitHeight - 6 : button.height + 6);
     }
 
     Rectangle {
@@ -50,14 +55,15 @@ Item {
         x: words.x + words.implicitWidth + 4
         anchors.verticalCenter: parent.verticalCenter
         size: 18
-        text: "expand_more"
+        text: button.upward ? "expand_less" : "expand_more"
         color: button.hovered ? Kit.tokens.inkMain : Kit.tokens.inkSec
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; onTapped: { Kit.focusVisible = false; button.show(); } }
     Keys.onPressed: event => {
         Kit.focusVisible = true;
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space || event.key === Qt.Key_Down) {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space
+                || event.key === (button.upward ? Qt.Key_Up : Qt.Key_Down)) {
             button.show();
             menu.cursor = 0;
             event.accepted = true;
