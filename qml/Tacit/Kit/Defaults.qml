@@ -13,6 +13,7 @@ QtObject {
     readonly property color accent: "#dfc0b2"
     readonly property color inkOnAccent: "#3f2c22"
     readonly property color risk: "#ffbeb6"
+    readonly property color agent: "#b7aede"
     readonly property color ground: "#1e1b1a"
     readonly property color raised: "#353231"
     readonly property color raisedHot: "#413e3d"

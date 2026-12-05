@@ -12,6 +12,7 @@
 | `accent` | the palette's `primary` | the current place, the primary action's ring, what is playing, a selection ring, the caret; never text |
 | `inkOnAccent` | the palette's `on_primary` | text on an accent fill. Was onAccent, which QML takes for a signal handler (on + capital): its binding never ran and the text was black |
 | `risk` | the palette's `error`, moved until Lc 75 on `ground` | a destructive action, always last, always with the warning symbol. Solved along the palette's error colour to Lc 75 on the ground, as the text inks are (it was the palette's error itself: Lc 71) |
+| `agent` | `#b2a8dc` under every wallpaper, moved until Lc 60 on `ground` | what a person's agent made (a drafted reply, its reason): one lavender blue under every wallpaper, so it is told from the person's own work at a glance; moved until Lc 60 on the ground, which keeps its hue (Lc 75 washed it towards grey). Not the accent, which marks place |
 | `ground` | the palette's `surface_container_low` | the ground slabs and panels stand on (the shell's) |
 | `raised` | `inkMain` at 11 % over `ground` | a slab raised from the shell's ground; not inside app windows |
 | `raisedHot` | `inkMain` at 17 % over `ground` |  |

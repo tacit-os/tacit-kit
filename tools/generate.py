@@ -45,6 +45,8 @@ def qml_expr(r):
         return f"Appearance.colors.{INK_REF[r[1]]}"
     if kind == "palette":
         return f"Appearance.m3colors.{m3(r[1])}"
+    if kind == "fixed":
+        return f'"{r[1]}"'
     if kind == "role":
         return f"root.{r[1]}"
     if kind == "mix":
@@ -148,6 +150,8 @@ def resolve(pal):
             return ink[r[1]]
         if kind == "palette":
             return pc(r[1])
+        if kind == "fixed":
+            return cl.C.hex(r[1])
         if kind == "role":
             return role(r[1])
         if kind == "mix":
@@ -192,6 +196,8 @@ def plain(r):
         return f"the {r[1]} ink"
     if kind == "palette":
         return f"the palette's `{r[1]}`"
+    if kind == "fixed":
+        return f"`{r[1]}` under every wallpaper"
     if kind == "role":
         return f"`{r[1]}`"
     if kind == "mix":
@@ -262,6 +268,8 @@ def live_expr(r):
         return f"live.inks.{r[1]}"
     if kind == "palette":
         return f'live.pc("{r[1]}")'
+    if kind == "fixed":
+        return f'"{r[1]}"'
     if kind == "role":
         return f"live.{r[1]}"
     if kind == "mix":

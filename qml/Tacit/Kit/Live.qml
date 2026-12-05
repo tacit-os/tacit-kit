@@ -81,6 +81,7 @@ Scope {
     readonly property color accent: live.pc("primary")
     readonly property color inkOnAccent: live.pc("on_primary")
     readonly property color risk: live.inkFor(75, live.ground, live.pc("error"))
+    readonly property color agent: live.inkFor(60, live.ground, "#b2a8dc")
     readonly property color ground: live.pc("surface_container_low")
     readonly property color raised: live.mix(live.inkMain, live.ground, 0.11)
     readonly property color raisedHot: live.mix(live.inkMain, live.ground, 0.17)
