@@ -8,7 +8,8 @@ import QtQuick
 // words become `confirm` in the risk tone (the warning symbol, the risk ink) and a second press says `activated()`. Esc,
 // the keyboard leaving, the pointer leaving when the pointer asked, or `motion.confirmWait` (4 s) untouched put the
 // words back and say `confirmCancelled()`. The swap fades through nothing (instant with reduced motion). A screen
-// reader hears the question as the name. `previewState: "confirming"` shows it.
+// reader hears the question as the name. `previewState: "confirming"` shows it. `reach` is how far its wash reaches to
+// the right of its item (`space.m`), so a menu it opens can line up with the wash, not with the words.
 Item {
     id: action
     property string text
@@ -60,6 +61,7 @@ Item {
     readonly property bool down: tap.pressed || previewState === "pressed"
 
     readonly property real wordsWidth: words.implicitWidth
+    readonly property real reach: Kit.tokens.space.m
     implicitWidth: 280
     implicitHeight: Kit.tokens.height.action
     activeFocusOnTab: true
