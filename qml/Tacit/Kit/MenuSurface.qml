@@ -7,7 +7,8 @@ import QtQuick
 // group's name in the meta ink (not pressable), `detail` a quiet word or number at the line's end (a count, a key),
 // `keepOpen` a choice that leaves the menu open (ticking several kinds in a filter). With `keyboard` the cursor's line
 // has the focus ring as well as the wash. Headings, details and the risk line use the overlay inks (Lc 75 or more on
-// the lit line, in every palette).
+// the lit line, in every palette). A menu with no check and no risk has no check column: its words stand on the
+// headings' edge.
 Rectangle {
     id: menu
     property var items: []
@@ -16,7 +17,9 @@ Rectangle {
     signal picked(int index)
 
     readonly property var t: Kit.tokens
-    readonly property real lineWidth: Math.max(180, measure.width + 2 * 12 + 28 + (detailMeasure.width > 0 ? detailMeasure.width + 24 : 0))
+    // the check column, only when a line can show a check or the warning symbol
+    readonly property bool marks: items.some(it => it.checked !== undefined || it.risk === true)
+    readonly property real lineWidth: Math.max(180, measure.width + 2 * 12 + (marks ? 22 : 0) + (detailMeasure.width > 0 ? detailMeasure.width + 24 : 0))
 
     implicitWidth: lineWidth + 8
     implicitHeight: lines.implicitHeight + 8
@@ -94,7 +97,7 @@ Rectangle {
                 }
                 TacitText {
                     visible: !line.rule
-                    x: line.heading ? 12 : 34
+                    x: line.heading || !menu.marks ? 12 : 34
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: line.heading ? 2 : 0
                     text: line.modelData.label ?? ""
