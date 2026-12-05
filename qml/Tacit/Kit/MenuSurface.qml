@@ -56,7 +56,8 @@ Rectangle {
                 readonly property bool rule: modelData.rule === true
                 readonly property bool heading: modelData.heading === true
                 readonly property bool lit: !heading && (index === menu.cursor || lineHover.hovered)
-                width: menu.lineWidth
+                // the menu's width: set it wider than implicitWidth and the lines fill it (as wide as what takes its place)
+                width: menu.width - 8
                 height: rule ? 9 : heading ? 28 : menu.t.height.menuRow
                 Accessible.role: rule ? Accessible.Separator : heading ? Accessible.Heading : Accessible.MenuItem
                 Accessible.name: (modelData.label ?? "") + (modelData.risk === true ? ", warning" : "")
